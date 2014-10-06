@@ -87,7 +87,7 @@
 #
 #* `Test::Unit`
 #* `ActiveSupport::TestCase`
-#* `MiniTest::Unit::TestCase`
+#* `Minitest::Unit::TestCase`
 #
 ### License
 #
@@ -189,8 +189,8 @@ module M
         test_arguments = ["-n", "/^(#{test_names})$/"]
 
         # directly run the tests from here and exit with the status of the tests passing or failing
-        if defined?(MiniTest)
-          MiniTest::Unit.runner.run test_arguments
+        if defined?(Minitest)
+          MiniTest.run test_arguments
         elsif defined?(Test)
           Test::Unit::AutoRunner.run(false, nil, test_arguments)
         else
@@ -232,8 +232,8 @@ module M
       end
 
       # Figure out what test framework we're using
-      if defined?(MiniTest)
-        suites = MiniTest::Unit::TestCase.test_suites
+      if defined?(Minitest)
+        suites = Minitest::Runnable.runnables
       elsif defined?(Test)
         suites = Test::Unit::TestCase.test_suites
       else
@@ -244,7 +244,7 @@ module M
       # Use some janky internal APIs to group test methods by test suite.
       suites.inject({}) do |suites, suite_class|
         # End up with a hash of suite class name to an array of test methods, so we can later find them and ignore empty test suites
-        suites[suite_class] = suite_class.test_methods if suite_class.test_methods.size > 0
+        suites[suite_class] = suite_class.runnable_methods if suite_class.runnable_methods.size > 0
         suites
       end
     end
